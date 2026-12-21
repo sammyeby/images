@@ -1,8 +1,9 @@
 const assert = require('node:assert/strict');
 const {createRequire} = require('node:module');
 const req = createRequire('/usr/src/app/server/package.json');
+const backupRequire = createRequire(req.resolve('@futo-org/backups-orchestrator-api'));
 const {z} = req('zod');
-const {createZodDto, cleanupOpenApiDoc} = req('nestjs-zod');
+const {createZodDto, cleanupOpenApiDoc} = backupRequire('nestjs-zod');
 
 const Query = createZodDto(z.object({query: z.string().optional()}).meta({id: 'PilotQuery'}));
 const metadata = Query._OPENAPI_METADATA_FACTORY();

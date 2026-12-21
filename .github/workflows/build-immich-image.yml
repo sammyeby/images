@@ -28,7 +28,7 @@ concurrency:
 
 env:
   LOCAL_IMAGE: immich:ci
-  RELEASE_IMAGE: ghcr.io/sammyeby/immich:3.4.2-r1-${{ github.run_id }}-${{ github.run_attempt }}
+  RELEASE_IMAGE: ghcr.io/sammyeby/immich:4.0.0-r1-${{ github.run_id }}-${{ github.run_attempt }}
 
 jobs:
   verify:
@@ -60,8 +60,8 @@ jobs:
           target: runtime
           platforms: linux/amd64
           pull: true
-          # Refresh Debian security packages while reusing the source build.
-          no-cache-filters: runtime
+          # A scheduled or manual build must refresh the deployed pnpm audits.
+          no-cache-filters: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'builder,runtime' || 'runtime' }}
           load: true
           push: false
           tags: ${{ env.LOCAL_IMAGE }}

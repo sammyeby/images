@@ -1,9 +1,9 @@
 # Immich machine learning CPU pilot
 
-Minimal derivative of the official Immich v3.4.2 CPU worker. The production base
-is its immutable linux/amd64 manifest `72db2089…`; no application or ONNX runtime
-code changes. It adds a locked wheel-only security overlay, removes runtime pip
-and its vulnerable vendor tree, and defaults to UID/GID 1000 and one CPU thread.
+The official Immich v4.0.0 CPU worker is pinned by its multi-platform index.
+The derivative updates filelock with a hash-verified wheel and replaces
+orjson with Python and NumPy serialization for model responses. It removes
+runtime pip and defaults to UID/GID 1000 and one CPU thread.
 
 ```sh
 make build-local
@@ -23,7 +23,10 @@ cache, read-only root, bounded tmpfs/logs and `HF_HUB_OFFLINE=1`. It enables Sma
 Search only for the accepted sample; it does not enable faces, OCR or duplicates.
 No hardware acceleration, new model or Paperless change is included.
 
-For local ARM64 compatibility testing, override `UPSTREAM` with the matching
-v3.4.2 arm64 manifest `0cd97ded…`. CI verifies and publishes native amd64 only.
-CI publishes the exact tested artifact with a unique `3.4.2-r1-<run>-<attempt>` tag;
+The worker defaults `MACHINE_LEARNING_MODEL_REVISION` to `main` to keep existing
+offline caches usable. Immich v4 stores the newer `v2` exports in a separate
+revision directory.
+
+The pinned index also supports local ARM64 testing. CI verifies and publishes
+the native amd64 artifact with a unique `4.0.0-r1-<run>-<attempt>` tag;
 consumers must pin its published digest. See [security assessment](security/REVIEW.md).

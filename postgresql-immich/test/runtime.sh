@@ -37,7 +37,7 @@ CREATE EXTENSION vchord CASCADE;
 CREATE EXTENSION earthdistance CASCADE;
 DO $$ BEGIN
   IF current_setting('server_version_num')::int NOT BETWEEN 170012 AND 179999 THEN RAISE EXCEPTION 'expected patched PostgreSQL 17'; END IF;
-  IF (SELECT extversion FROM pg_extension WHERE extname='vector') <> '0.8.7' THEN RAISE EXCEPTION 'wrong vector'; END IF;
+  IF (SELECT extversion FROM pg_extension WHERE extname='vector') <> '1.0.0' THEN RAISE EXCEPTION 'wrong vector'; END IF;
   IF (SELECT extversion FROM pg_extension WHERE extname='vchord') <> '1.1.1' THEN RAISE EXCEPTION 'wrong vchord'; END IF;
 END $$;
 CREATE TABLE pilot (id integer PRIMARY KEY, embedding vector(3));
@@ -50,6 +50,7 @@ SET enable_seqscan=off;
 SET vchordrq.probes='1';
 DO $$ BEGIN
   IF (SELECT id FROM pilot ORDER BY embedding <-> '[1,2,3]' LIMIT 1) <> 1 THEN RAISE EXCEPTION 'incorrect nearest neighbour'; END IF;
+  IF '[1,2,3]'::halfvec <-> '[1,3,3]'::halfvec <> 1 THEN RAISE EXCEPTION 'halfvec distance failed'; END IF;
   IF earth_distance(ll_to_earth(0,0),ll_to_earth(0,0)) <> 0 THEN RAISE EXCEPTION 'earthdistance failed'; END IF;
 END $$;
 SQL

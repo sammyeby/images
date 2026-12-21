@@ -28,7 +28,7 @@ concurrency:
 
 env:
   LOCAL_IMAGE: immich-machine-learning:ci
-  RELEASE_IMAGE: ghcr.io/sammyeby/immich-machine-learning:3.4.2-r1-${{ github.run_id }}-${{ github.run_attempt }}
+  RELEASE_IMAGE: ghcr.io/sammyeby/immich-machine-learning:4.0.0-r1-${{ github.run_id }}-${{ github.run_attempt }}
 
 jobs:
   verify:

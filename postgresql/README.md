@@ -44,7 +44,7 @@ See the [Helm Values](#helm-deployment) section below.
 |-----|-------------|
 | `17.12` | PostgreSQL 17.12 on Alpine |
 | `17.12-alpine` | PostgreSQL 17.12 on Alpine (explicit Alpine tag) |
-| `latest` | Latest stable version (currently 17.12-alpine) |
+| `latest` | Latest PostgreSQL 17 patch release built by this repository (currently 17.12-alpine) |
 
 All tags are based on Alpine Linux for minimal size and reduced attack surface.
 

@@ -1,6 +1,14 @@
-# Pilot risk review — 2026-11-21
+# Immich v4.0.0 security review
 
-The current candidate uses Immich 3.4.2 and PostgreSQL 17.12, retaining the
+The refresh rebuilds the deployed server and CLI dependency graphs with
+fixed Engine.IO, tar and ws releases. It keeps the release-matched native
+addon and rebuilds FUTO Restic with Go 1.27.5 and x/net 0.64.0. Scheduled
+and manual workflows refresh the deployed pnpm audits and native package
+updates. Native amd64 CI tests and scans the release image.
+
+## Historical pilot risk review — 2026-11-21
+
+The November candidate used Immich 3.4.2 and PostgreSQL 17.12, retaining the
 existing pilot/runtime restrictions. Local ARM64 full runtime tests pass,
 including the version API, schema generation, compressed login, WebSocket,
 mail rendering, native image processing, original integrity and thumbnails.

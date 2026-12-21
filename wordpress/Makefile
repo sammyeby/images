@@ -3,7 +3,7 @@
 
 REGISTRY := ghcr.io
 IMAGE_NAME := sammyeby/wordpress
-WORDPRESS_VERSION := 7.1.5
+WORDPRESS_VERSION := 7.2
 TAG := $(WORDPRESS_VERSION)
 CONTAINER_ENGINE ?= docker
 IMAGE ?= wordpress:local

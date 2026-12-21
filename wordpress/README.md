@@ -140,7 +140,7 @@ docker build -t ghcr.io/sammyeby/wordpress:latest .
 ### Build with specific WordPress version
 
 ```bash
-docker build --build-arg WORDPRESS_VERSION=7.1.5 -t ghcr.io/sammyeby/wordpress:7.1.5 .
+docker build --build-arg WORDPRESS_VERSION=7.2 -t ghcr.io/sammyeby/wordpress:7.2 .
 ```
 
 ### Multi-platform Build
@@ -178,7 +178,7 @@ dispatch:
    current upstream tag and Debian security updates.
 2. **Publish** (`main` only, after verify passes): push linux/amd64 and linux/arm64
    by digest, gate each platform on fixable HIGH/CRITICAL findings, and only then apply
-   the `7.1.5`, `latest`, commit-SHA and `main` tags. A weekly run therefore
+   the `7.2`, `latest`, commit-SHA and `main` tags. A weekly run therefore
    republishes the same version tag with current OS patches; a failing gate leaves the
    previous image tagged and fails the run.
 3. **PHP release check** (weekly and manual runs): Trivy cannot see PHP, which the
@@ -190,21 +190,19 @@ dispatch:
 
 ## Vulnerability Status
 
-**PHP2Shell is fixed.** PHP 8.3.36 fixes CVE-2026-109618 and CVE-2026-109619
-(GHSA-w8hw-w9fx-j79w, GHSA-6wmf-4rv5-p3rp), unauthenticated remote code execution that
-PHP rates most severe under Apache mod_php, the setup this image uses. Images built from
-6.9.0 run PHP 8.3.30 and are vulnerable. The image's PHP source matches the official
-`php-8.3.36.tar.xz` checksum. Trivy does not report PHP itself; `make test-health` and
-the weekly PHP release check cover it.
+The WordPress 7.2 Apache base includes PHP 8.3.38 and the fixes for CVE-2026-109618
+and CVE-2026-109619. The runtime tests check the installed PHP version, and the
+weekly PHP release check compares it against php.net.
+
+### Historical WordPress 7.1.5 scan
 
 Scanned 22 October 2026 with Trivy 0.71.1 (DB of the same day) on linux/amd64 and
 linux/arm64: **0 fixable HIGH/CRITICAL findings**. Rebasing from 6.9.0 (Debian 13.3,
 January 2026) cleared 844 fixable HIGH/CRITICAL CVEs, including 28 CRITICAL.
 
-101 HIGH/CRITICAL CVEs remain (163 package occurrences, 2 CRITICAL). Debian has not
-released a fix for any of them, and the counts are identical to upstream
-`wordpress:7.1.5-apache`, so this image adds none. The weekly rebuild applies each fix
-as soon as Debian publishes it.
+That scan recorded 101 HIGH/CRITICAL CVEs (163 package occurrences, 2 CRITICAL).
+Debian had published no fixes for those findings at scan time, and the counts
+matched upstream `wordpress:7.1.5-apache`.
 
 | Package(s) | CVEs | Notes |
 | --- | --- | --- |
@@ -218,17 +216,14 @@ as soon as Debian publishes it.
 For the current numbers, download the `wordpress-linux-amd64-<run id>` artifact from the
 latest workflow run or run `make scan-report`.
 
-## Upgrading from 6.9
+## Upgrading to 7.2
 
-This release moves WordPress core from 6.9 to 7.1.5, PHP from 8.3.30 to 8.3.37 and
-Debian from 13.3 to 13.7. PHP and the OS packages live in the image, so rolling out the
-new image applies the PHP2Shell fix immediately, including on existing volumes.
+The official WordPress 7.2 Apache base provides PHP 8.3.38. Pulling the new
+image updates PHP and its OS packages for existing volumes.
 
-WordPress core is different. The upstream entrypoint copies WordPress into `/var/www/html`
-only when that directory has no WordPress yet. Fresh installs get 7.1.5, but an
-existing persistent volume keeps its installed core until you update it from the
-WordPress dashboard after rolling out the new image. WP-CLI works too, but only when
-run as the file owner, UID 1001. Back up the database and volume first.
+The upstream entrypoint copies WordPress into `/var/www/html` on a fresh install.
+For an existing volume, back up the database and volume and update core through the
+WordPress dashboard or WP-CLI. Run WP-CLI as the file owner, UID 1001.
 
 ## Differences from Official WordPress Image
 

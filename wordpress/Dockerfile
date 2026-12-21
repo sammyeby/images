@@ -5,11 +5,9 @@
 # Build: docker build -t ghcr.io/sammyeby/wordpress:latest .
 # Run:   docker run -p 8080:8080 ghcr.io/sammyeby/wordpress:latest
 
-# 7.1.5-apache ships PHP 8.3.37, which fixes PHP2Shell (CVE-2026-109618,
-# CVE-2026-109619; GHSA-w8hw-w9fx-j79w, GHSA-6wmf-4rv5-p3rp): unauthenticated
-# RCE, worst case under mod_php as used here. Trivy cannot see PHP (built from
-# source), so test/run.sh enforces the fixed versions and CI checks php.net weekly.
-ARG WORDPRESS_VERSION=7.1.5
+# The official WordPress Apache image builds PHP from source. The runtime
+# tests check its PHP version and CI checks php.net for new patch releases.
+ARG WORDPRESS_VERSION=7.2
 FROM wordpress:${WORDPRESS_VERSION}-apache
 
 LABEL org.opencontainers.image.title="SamSoft Technologies WordPress"

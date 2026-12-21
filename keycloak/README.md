@@ -6,9 +6,9 @@ Security-hardened Keycloak Docker images for Kubernetes environments with runtim
 
 | Variant | Tag | Base | Use Case |
 |---------|-----|------|----------|
-| **Default** | `26.8.2`, `latest` | Alpine | Runtime provider/SPI loading, init containers |
-| **Optimized** | `26.8.2-optimized`, `optimized` | Distroless | Maximum security, near-zero CVEs, fast startup |
-| **Debug** | `26.8.2-debug`, `debug` | Distroless-debug | Troubleshooting with shell |
+| **Default** | `26.8.4`, `latest` | Alpine | Runtime provider/SPI loading, init containers |
+| **Optimized** | `26.8.4-optimized`, `optimized` | Distroless | Maximum security, near-zero CVEs, fast startup |
+| **Debug** | `26.8.4-debug`, `debug` | Distroless-debug | Troubleshooting with shell |
 
 ### Variant Comparison
 
@@ -55,7 +55,7 @@ docker run -d \
   -e KC_BOOTSTRAP_ADMIN_USERNAME=admin \
   -e KC_BOOTSTRAP_ADMIN_PASSWORD=admin \
   -e KC_DB=dev-mem \
-  ghcr.io/sammyeby/keycloak:26.8.2
+  ghcr.io/sammyeby/keycloak:26.8.4
 
 # Access admin console at http://localhost:8080/admin
 ```
@@ -75,11 +75,11 @@ See the [Helm Values](#helm-deployment) section below.
 
 | Tag | Variant | Description |
 |-----|---------|-------------|
-| `26.8.2` | Default | Runtime provider support, auto-build (Alpine) |
+| `26.8.4` | Default | Runtime provider support, auto-build (Alpine) |
 | `latest` | Default | Latest stable version with provider support |
-| `26.8.2-optimized` | Optimized | Pre-built, config locked, near-zero CVEs (Distroless) |
+| `26.8.4-optimized` | Optimized | Pre-built, config locked, near-zero CVEs (Distroless) |
 | `optimized` | Optimized | Latest optimized version |
-| `26.8.2-debug` | Debug | Debug variant with busybox shell |
+| `26.8.4-debug` | Debug | Debug variant with busybox shell |
 | `debug` | Debug | Latest debug variant |
 
 ## Environment Variables
@@ -205,7 +205,7 @@ spec:
 
       containers:
         - name: keycloak
-          image: ghcr.io/sammyeby/keycloak:26.8.2
+          image: ghcr.io/sammyeby/keycloak:26.8.4
           env:
             - name: KC_DB
               value: postgres
@@ -234,7 +234,7 @@ Docker Compose example:
 ```yaml
 services:
   keycloak:
-    image: ghcr.io/sammyeby/keycloak:26.8.2
+    image: ghcr.io/sammyeby/keycloak:26.8.4
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: admin
@@ -268,7 +268,7 @@ volumes:
 # Docker
 docker run -d \
   -v ./my-theme:/opt/keycloak/themes/my-theme:ro \
-  ghcr.io/sammyeby/keycloak:26.8.2
+  ghcr.io/sammyeby/keycloak:26.8.4
 ```
 
 ### Method 3: Build Custom Image (For Stable Providers)
@@ -277,11 +277,11 @@ If your providers rarely change, build them into the image:
 
 ```dockerfile
 # For optimized (distroless, build-time providers)
-FROM ghcr.io/sammyeby/keycloak:26.8.2-optimized AS builder
+FROM ghcr.io/sammyeby/keycloak:26.8.4-optimized AS builder
 # ... add providers to builder stage, then rebuild (providers are baked in)
 
 # For default variant (runtime auto-build)
-FROM ghcr.io/sammyeby/keycloak:26.8.2
+FROM ghcr.io/sammyeby/keycloak:26.8.4
 
 # Copy providers - will auto-build on first start (default variant only)
 COPY --chown=1001:1001 my-provider.jar /opt/keycloak/providers/
@@ -303,7 +303,7 @@ COPY --chown=1001:1001 my-theme/ /opt/keycloak/themes/my-theme/
 
 ```bash
 # Via environment variable (both variants)
-docker run -e KC_SPI_THEME_DEFAULT=my-theme ghcr.io/sammyeby/keycloak:26.8.2
+docker run -e KC_SPI_THEME_DEFAULT=my-theme ghcr.io/sammyeby/keycloak:26.8.4
 ```
 
 ## Helm Deployment
@@ -314,14 +314,14 @@ docker run -e KC_SPI_THEME_DEFAULT=my-theme ghcr.io/sammyeby/keycloak:26.8.2
 helm install keycloak oci://ghcr.io/sammyeby/charts/keycloak \
   --set image.registry=ghcr.io \
   --set image.repository=sammyeby/keycloak \
-  --set image.tag=26.8.2
+  --set image.tag=26.8.4
 ```
 
 ```yaml
 image:
   registry: ghcr.io
   repository: sammyeby/keycloak
-  tag: "26.8.2"
+  tag: "26.8.4"
 
 # Security context for default variant (UID 1001)
 containerSecurityContext:
@@ -359,7 +359,7 @@ extraVolumes:
 helm install keycloak oci://ghcr.io/sammyeby/charts/keycloak \
   --set image.registry=ghcr.io \
   --set image.repository=sammyeby/keycloak \
-  --set image.tag=26.8.2-optimized \
+  --set image.tag=26.8.4-optimized \
   --set containerSecurityContext.runAsUser=65532
 ```
 
@@ -367,7 +367,7 @@ helm install keycloak oci://ghcr.io/sammyeby/charts/keycloak \
 image:
   registry: ghcr.io
   repository: sammyeby/keycloak
-  tag: "26.8.2-optimized"
+  tag: "26.8.4-optimized"
 
 # Security context for optimized/distroless (UID 65532)
 containerSecurityContext:
@@ -424,7 +424,7 @@ For troubleshooting, use the debug variant which includes a busybox shell:
 
 ```bash
 # Run debug variant
-docker run -it ghcr.io/sammyeby/keycloak:26.8.2-debug
+docker run -it ghcr.io/sammyeby/keycloak:26.8.4-debug
 
 # Exec into running container
 docker exec -it <container> /busybox/sh
@@ -475,20 +475,10 @@ The image is automatically scanned for vulnerabilities in CI/CD:
 - **Results**: Uploaded to GitHub Security tab
 - **SBOM**: Software Bill of Materials generated with each release
 
-Keycloak `26.8.2` includes Jackson Core/Databind `2.21.7` in both the
-server and admin CLI, FreeMarker `2.3.35`, OpenTelemetry `1.62.0`, Netty
-`4.1.139.Final`, and Bouncy Castle `1.86`. The old overlays are retired so
-those dependencies track the upstream distribution.
-
-The remaining overlay replaces Guava `33.6.0-jre` with `33.7.2-jre` for
+Keycloak 26.8.4 includes Guava `33.7.2-jre` with the fix for
 [CVE-2026-102554](https://nvd.nist.gov/vuln/detail/CVE-2026-102554).
-Its Maven SHA-512 is verified and the upstream filename is retained for the
-generated Quarkus classpath. Remove the overlay when upstream supplies the fix.
-
-The [26.8.2 release notes](https://github.com/keycloak/keycloak/releases/tag/26.8.2)
-also describe application security fixes that dependency overlays cannot provide.
-The local default-image scan reports zero HIGH/CRITICAL findings; CI still scans
-the exact release artifact before publication.
+CI scans each image variant before publication. See the
+[Keycloak 26.8.4 release notes](https://github.com/keycloak/keycloak/releases/tag/26.8.4).
 
 Expected CVE count: **0-10** (distroless base with only JRE)
 

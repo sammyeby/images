@@ -3,7 +3,7 @@
 
 REGISTRY := ghcr.io
 IMAGE_NAME := sammyeby/keycloak
-KEYCLOAK_VERSION := 26.8.2
+KEYCLOAK_VERSION := 26.8.4
 TAG := $(KEYCLOAK_VERSION)
 # Default image (flexible, runtime provider support)
 FULL_IMAGE := $(REGISTRY)/$(IMAGE_NAME):$(TAG)

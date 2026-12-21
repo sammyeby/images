@@ -20,7 +20,7 @@ release artifacts before publication.
 
 ### Immich
 
-Immich 3.4.2 with checksum-pinned source, reviewed pnpm security fixes and updated
+Immich 4.0.0 with checksum-pinned source, reviewed pnpm security fixes and updated
 native Brotli, retaining the upstream UI/mobile protocol and media tools. The
 native amd64 release gate exercises API validation, WebSockets, photo upload,
 original-file integrity and thumbnail generation. See
@@ -28,14 +28,14 @@ original-file integrity and thumbnail generation. See
 
 ### Immich Machine Learning
 
-CPU-only v3.4.2 Smart Search worker with a hash-locked Python security overlay,
+CPU-only v4.0.0 Smart Search worker with a hash-locked Python security overlay,
 non-root runtime and real offline inference/limits tests. Native amd64 CI audits
 and scans before publishing the exact tested artifact. See
 [immich-machine-learning/README.md](immich-machine-learning/README.md).
 
 ### PostgreSQL for Immich
 
-Dedicated PostgreSQL 17.12 / VectorChord 1.1.1 / pgvector 0.8.7 variant, built
+Dedicated PostgreSQL 17.12 / VectorChord 1.1.1 / pgvector 1.0.0 variant, built
 against the exact Alpine server and running as UID/GID 1001. Its independent
 publication workflow tests restricted startup, vector queries, persistence and
 logical restore before scanning and publishing a unique digest-pinnable release.
@@ -53,7 +53,7 @@ complete scan findings, update procedure and native coverage limits.
 
 Security-hardened Keycloak images with a flexible Alpine default and an optimized distroless variant.
 
-- **Image**: `ghcr.io/sammyeby/keycloak:26.8.2`
+- **Image**: `ghcr.io/sammyeby/keycloak:26.8.4`
 - **Documentation**: [keycloak/README.md](keycloak/README.md)
 - **Features**:
   - Runtime provider/SPI support in the default image
@@ -71,7 +71,7 @@ docker run -d \
   -e KC_BOOTSTRAP_ADMIN_USERNAME=admin \
   -e KC_BOOTSTRAP_ADMIN_PASSWORD=admin \
   -e KC_DB=dev-mem \
-  ghcr.io/sammyeby/keycloak:26.8.2
+  ghcr.io/sammyeby/keycloak:26.8.4
 ```
 
 ### PostgreSQL
@@ -102,7 +102,7 @@ docker run -d \
 
 A security-hardened WordPress image that runs as non-root user on port 8080.
 
-- **Image**: `ghcr.io/sammyeby/wordpress:7.1.5` (also `latest`)
+- **Image**: `ghcr.io/sammyeby/wordpress:7.2` (also `latest`)
 - **Documentation**: [wordpress/README.md](wordpress/README.md)
 - **Features**:
   - Non-root execution (UID 1001)
@@ -124,7 +124,7 @@ docker run -d \
 
 ### Paperless-ngx
 
-A dependency patch image for Paperless-ngx 3.5.1, initially targeting Linux AMD64.
+A dependency patch image for Paperless-ngx 3.6.2, initially targeting Linux AMD64.
 
 - **Image**: `ghcr.io/sammyeby/paperless-ngx` (unique version tags; consume by digest)
 - **Documentation**: [paperless/README.md](paperless/README.md)

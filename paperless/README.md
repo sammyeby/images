@@ -1,19 +1,19 @@
 # SamSoft Technologies Paperless-ngx
 
-A small derivative of Paperless-ngx 3.5.1 for the PostgreSQL-based home-server
+A small derivative of Paperless-ngx 3.6.2 for the PostgreSQL-based home-server
 archive. This image fixes selected dependencies and applies narrow, source-verified
-classification-budget correction and upstream chat retrieval fix. It is a release candidate with remaining unfixed vulnerabilities;
+corrections to classification and chat prompt budgets. It is a release candidate with remaining unfixed vulnerabilities;
 publication does not clear it for processing personal documents.
 
 ## Contract
 
-- Preserve Paperless 3.5.1 behavior except the reviewed AI corrections below;
+- Preserve Paperless 3.6.2 behavior except the reviewed AI corrections below;
   retain `/init`, health check and volume paths.
 - Pin the official multi-platform base digest and apply available Trixie security
   updates; verify all four Ghostscript packages are at least
   `10.05.1~dfsg-1+deb13u3`.
-- Patch NLTK and OAuthlib with hashed binary wheels. Check the complete installed Python
-  environment for dependency conflicts. Preserve already-fixed dependencies.
+- Use upstream Django 5.2.20, NLTK 3.10.4 and OAuthlib 4.0.1. Check the
+  complete installed Python environment for dependency conflicts.
 - Remove unused pip and its ensurepip bootstrap wheel, including vulnerable
   vendored msgpack, setuptools and urllib3. Upstream `uv` remains available.
   `pip` and `python -m ensurepip` are intentionally unsupported in this image.
@@ -22,11 +22,11 @@ publication does not clear it for processing personal documents.
   bundled German/English OCR. Do not pass upstream root-startup `USERMAP_*`
   variables into a rootless container.
 - Use no credentials, `.env`, family documents or host configuration in the build.
-  The build context allowlist includes only the Dockerfile, hashed requirements
-  and reviewed build-time AI patches/token-budget helper.
+  The build context allowlist includes the Dockerfile and the reviewed build-time
+  AI patch and token-budget helper.
 - Test real OCR, dependency checks and startup in disposable synthetic storage.
   Capture full image vulnerability evidence and gate publication before pushing.
-- Publish reviewed versions to `ghcr.io/sammyeby/paperless-ngx`. Version `3.5.1-r1`
+- Publish reviewed versions to `ghcr.io/sammyeby/paperless-ngx`. Version `3.6.2-r1`
   receives a unique `<version>-<run-id>-<attempt>` tag; no tag is reused and no
   `latest` alias is published. Consumers pin the recorded registry digest.
 
@@ -68,8 +68,7 @@ warns that complex-script ligatures can lose ToUnicode mappings in PDF/A; the
 German/English fixture passes, but other scripts need separate validation. Do not
 mix Debian distributions to silence a version warning.
 
-Review vendor fixes weekly, update this Dockerfile and hashed requirements in
-source, rerun all tests and scans, and publish a new revision. Never patch a
+Review vendor fixes weekly, update the pinned base and reviewed patches in source, rerun all tests and scans, and publish a new revision. Never patch a
 running container. Retain the previous digest and application backup for rollback;
 database migrations require a restore plan rather than assuming image downgrade
 is safe.
@@ -97,13 +96,13 @@ volume paths remain upstream defaults.
 
 ## Upstream chat retrieval
 
-Paperless 3.5.1 synthesizes the permission-filtered retrieved nodes directly.
+Paperless 3.6.2 synthesizes the permission-filtered retrieved nodes directly.
 The old retrieval correction is retired; upstream's shorter index-lock lifetime
 and ASGI streaming behavior are retained. The synthetic `make test-ai` suite
 continues to verify one retrieval/generation, citations, trash exclusion and
 permission boundaries using real retrieval on disposable data.
 
-## Complete prompt budgeting in 3.5.1-r1
+## Complete prompt budgeting in 3.6.2-r1
 
 The upstream classifier independently truncated document content and related
 context before joining them, allowing the final request to exceed its context.
@@ -132,15 +131,15 @@ chat's duplicate retrieval both cause regression failures. These offline checks
 do not establish the actual provider's token framing, answer quality or UI
 latency; native validation remains necessary before deployment acceptance.
 
-Chat generation now packs retrieved evidence against the available answer
-context, with a 256-token framing reserve, rather than imposing the embedding
-chunk size on each answer batch. The installed prompt helper still reserves
+Paperless 3.6.2 packs retrieved evidence against the available answer context
+and uses embedding-sized chunks for its fallback. Both paths use the configured
+tokenizer and reserve 256 tokens for chat framing. The installed prompt helper still reserves
 512 output tokens and counts the system/template text. Embedding chunks,
 retrieval depth and the persistent index are unchanged. A real retrieval and
 synthesis regression reproduced two sequential generation calls for evidence
 that fits one prompt; the corrected candidate makes one call.
 
-The candidate now uses official stable 3.5.1, including its document-version and
+The candidate now uses official stable 3.6.2, including its document-version and
 ownerless-classification permission fixes. Classification uses effective content
 from the current document version. A disposable ORM regression checks ownerless
 vector and full-text classification against private documents/taxonomy, including

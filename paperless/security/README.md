@@ -1,23 +1,14 @@
-# Paperless 3.5.1 security refresh
+# Paperless 3.6.2 security refresh
 
-Updated 21 November 2026; review again by 28 November 2026.
+The pinned upstream image includes Django 5.2.20, which addresses
+CVE-2026-132092 and CVE-2026-124827, plus the previously overlaid NLTK 3.10.4
+and OAuthlib 4.0.1. The build upgrades Debian Trixie packages, removes the
+unused pip installer and bootstrap wheel, and checks Python dependencies.
 
-The Dockerfile pins official 3.5.1 by multi-platform digest. All installed Debian
-Trixie packages receive available security updates, rather than retaining old
-exact-version upgrades for a subset of parsers. The upstream Python environment
-already includes most previous fixes; only NLTK 3.10.4 and OAuthlib 4.0.1 need
-reviewed, hash-pinned wheel overlays. `uv pip check --system` verifies their
-compatibility. The unused pip installer/bootstrap wheel remain removed.
-
-Upstream now includes the single-retrieval chat correction. The derivative
-retains only its source-hash-verified complete prompt-budget correction and
-pinned public tokenizer. AI permission/retrieval/classification tests, real
-German/English OCR, PDF/A generation and restricted startup for default, explicit
-and custom UIDs pass. The publication gate and full scan/SBOM retention are
-unchanged; native amd64 CI verifies the release artifact.
-
-The records below are historical baselines for 3.3.2 and earlier, not scan or
-acceptance results for 3.5.1. Existing deployment restrictions still apply.
+The release retains the source-verified classification prompt budget and
+pinned tokenizer. Upstream chat synthesis now provides its own primary and
+fallback chunk sizes. The local patch applies the tokenizer and framing
+reserve to both. See the [Paperless 3.6.2 release](https://github.com/paperless-ngx/paperless-ngx/releases/tag/v3.6.2).
 
 ## Historical patch and outstanding findings
 

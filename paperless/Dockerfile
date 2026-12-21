@@ -1,16 +1,15 @@
-# Source/entrypoint contract: https://github.com/paperless-ngx/paperless-ngx/blob/v3.5.1/Dockerfile
-FROM ghcr.io/paperless-ngx/paperless-ngx:3.5.1@sha256:8508853b8a0f8394074260957d0be186c8c64f346973b24a7583de4580f306b9 AS dependencies
+# Source/entrypoint contract: https://github.com/paperless-ngx/paperless-ngx/blob/v3.6.2/Dockerfile
+FROM ghcr.io/paperless-ngx/paperless-ngx:3.6.2@sha256:c73251886e7a45378371a3995a8dd29868e2e0473b02caf8c1da40f24df52628 AS dependencies
 
 USER 0:0
 ARG DEBIAN_FRONTEND=noninteractive
 LABEL org.opencontainers.image.source="https://github.com/sammyeby/images" \
       org.opencontainers.image.documentation="https://github.com/sammyeby/images/tree/main/paperless" \
-      org.opencontainers.image.version="3.5.1-r1" \
+      org.opencontainers.image.version="3.6.2-r1" \
       org.opencontainers.image.title="SamSoft Technologies Paperless-ngx" \
       org.opencontainers.image.vendor="SamSoft Technologies" \
       org.opencontainers.image.licenses="GPL-3.0-only"
 
-COPY requirements-patches.txt /tmp/bysamio-requirements-patches.txt
 # Refresh all installed Trixie packages so newly published fixes for apt,
 # ImageMagick, Brotli, Expat, PostgreSQL and zlib reach the pinned filesystem.
 # This also retains the earlier librsvg, curl and Ghostscript security fixes.
@@ -22,9 +21,6 @@ COPY requirements-patches.txt /tmp/bysamio-requirements-patches.txt
 RUN set -eux; \
     apt-get update; \
     apt-get upgrade --yes --no-install-recommends; \
-    uv --no-config pip install --system --no-cache --no-deps \
-      --only-binary :all: --require-hashes --default-index https://pypi.org/simple \
-      --requirements /tmp/bysamio-requirements-patches.txt; \
     # pip is not used by the application or upstream container startup. Its
     # bundled msgpack/setuptools/urllib3 copies remain vulnerable even when
     # the application's installed packages are patched. Keep upstream uv.
@@ -34,16 +30,15 @@ RUN set -eux; \
     install -d /usr/share/bysamio; \
     dpkg-query -W > /usr/share/bysamio/debian-packages.txt; \
     uv pip freeze --system > /usr/share/bysamio/python-packages.txt; \
-    rm -f /tmp/bysamio-requirements-patches.txt; \
     rm -rf /var/lib/apt/lists/*; \
     apt-get clean
 
 # Upstream rootless mode uses the process UID directly. Consumers with bind
 # mounts set `user: UID:GID`; USERMAP_UID/GID are for upstream root startup only.
-# https://github.com/paperless-ngx/paperless-ngx/blob/v3.5.1/docs/setup.md
+# https://github.com/paperless-ngx/paperless-ngx/blob/v3.6.2/docs/setup.md
 USER 1000:1000
 
-# Upstream 3.5.1 synthesizes the already-filtered nodes directly. Keep that
+# Upstream 3.6.2 synthesizes the already-filtered nodes directly. Keep that
 # retrieval/streaming fix and its shorter index-lock lifetime unchanged.
 FROM dependencies AS runtime
 # Public tokenizer data only; fixed revision, independent checksum and license.

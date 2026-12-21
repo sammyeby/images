@@ -70,12 +70,7 @@ apply('ai_classifier.py', 'aa57804b7455da617970ea49101c86d3fa02000a75e817995fe44
 '''),
 ])
 
-apply('chat.py', 'b4baf40ff85e7d96ed133d0ce85600d0b9adb863595b6a7f62490a410a1fec23', [
-    ('''            chunk_size=config.llm_embedding_chunk_size,
-''', '''            # Generation packing uses available answer context, independently
-            # of index chunks. Leave room for provider-specific chat framing.
-            chunk_size=config.llm_context_size,
-'''),
+apply('chat.py', '987e4a72b1fb302a538fb11ada50a3a8e91e276e18d46ec2fa10fb9207e38102', [
     ('''from paperless_ai.indexing import read_store
 ''', '''from paperless_ai.indexing import read_store
 from paperless_ai.token_budget import generation_tokenizer

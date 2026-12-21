@@ -1,5 +1,4 @@
 **
 !Dockerfile
-!requirements-patches.txt
 !apply-ai-context-fix.py
 !token-budget.py

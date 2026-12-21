@@ -5,42 +5,22 @@
 #   - debug (distroless-debug): Troubleshooting with shell access
 #
 # Build variants:
-#   docker build --target default -t ghcr.io/sammyeby/keycloak:26.8.2 .
-#   docker build --target optimized -t ghcr.io/sammyeby/keycloak:26.8.2-optimized .
+#   docker build --target default -t ghcr.io/sammyeby/keycloak:26.8.4 .
+#   docker build --target optimized -t ghcr.io/sammyeby/keycloak:26.8.4-optimized .
 #
 # Run:
 #   docker run -p 8080:8080 -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD=admin ghcr.io/sammyeby/keycloak:latest
 
-ARG KEYCLOAK_VERSION=26.8.2
-ARG GUAVA_PATCH_VERSION=33.7.2-jre
-ARG KEYCLOAK_GUAVA_VERSION=33.6.0-jre
+ARG KEYCLOAK_VERSION=26.8.4
 
-# Keycloak 26.8.2 includes the Jackson (including admin CLI), FreeMarker,
-# OpenTelemetry, Netty and Bouncy Castle fixes previously overlaid here.
-# Only Guava still needs a backport for CVE-2026-102554.
-# Source: https://github.com/keycloak/keycloak/releases/tag/26.8.2
-FROM alpine:3.22 AS dependency-patches
-ARG GUAVA_PATCH_VERSION
-ARG KEYCLOAK_GUAVA_VERSION
-RUN apk add --no-cache ca-certificates curl
-WORKDIR /patches
-# Preserve the upstream filename for Keycloak's generated Quarkus classpath.
-# Remove this overlay once upstream ships Guava 33.7.2-jre or newer.
-RUN set -eux; \
-    base_url="https://repo1.maven.org/maven2/com/google/guava/guava/${GUAVA_PATCH_VERSION}"; \
-    patched_name="com.google.guava.guava-${KEYCLOAK_GUAVA_VERSION}.jar"; \
-    curl -fsSLo "${patched_name}" "${base_url}/guava-${GUAVA_PATCH_VERSION}.jar"; \
-    curl -fsSLo "${patched_name}.sha512" "${base_url}/guava-${GUAVA_PATCH_VERSION}.jar.sha512"; \
-    echo "$(cat "${patched_name}.sha512")  ${patched_name}" | sha512sum -c -; \
-    rm "${patched_name}.sha512"
-
-FROM quay.io/keycloak/keycloak:${KEYCLOAK_VERSION} AS keycloak-patched
-COPY --from=dependency-patches /patches/*.jar /opt/keycloak/lib/lib/main/
+# 26.8.4 includes Guava 33.7.2-jre, which fixes CVE-2026-102554.
+# Source: https://github.com/keycloak/keycloak/releases/tag/26.8.4
+FROM quay.io/keycloak/keycloak:${KEYCLOAK_VERSION} AS keycloak-base
 
 # =============================================================================
 # Stage 3: Optimized Builder - Build optimized Keycloak (for distroless variant)
 # =============================================================================
-FROM keycloak-patched AS optimized-builder
+FROM keycloak-base AS optimized-builder
 
 # Set build-time configuration
 ENV KC_HEALTH_ENABLED=true \
@@ -59,7 +39,7 @@ RUN /opt/keycloak/bin/kc.sh build \
     --db=postgres
 
 # =============================================================================
-# Stage 4: Optimized - Distroless production image (use tag: 26.8.2-optimized)
+# Stage 4: Optimized - Distroless production image (use tag: 26.8.4-optimized)
 # =============================================================================
 FROM gcr.io/distroless/java21-debian13:nonroot AS optimized
 
@@ -117,7 +97,7 @@ ENTRYPOINT [ \
 CMD ["start", "--optimized"]
 
 # =============================================================================
-# Stage 5: Debug variant - For troubleshooting (use tag: 26.8.2-debug)
+# Stage 5: Debug variant - For troubleshooting (use tag: 26.8.4-debug)
 # =============================================================================
 FROM gcr.io/distroless/java21-debian13:debug-nonroot AS debug
 
@@ -161,7 +141,7 @@ ENTRYPOINT [ \
 CMD ["start", "--optimized"]
 
 # =============================================================================
-# Stage 6: Default - Runtime provider loading support (use tag: 26.8.2, latest)
+# Stage 6: Default - Runtime provider loading support (use tag: 26.8.4, latest)
 # =============================================================================
 # This is the DEFAULT variant - supports runtime customization:
 # - Runtime provider/SPI loading via volume mounts
@@ -175,7 +155,7 @@ CMD ["start", "--optimized"]
 # - Slower first startup (needs to build, then cached)
 # - Has shell (required for kc.sh and auto-build)
 # =============================================================================
-FROM keycloak-patched AS builder
+FROM keycloak-base AS builder
 
 # Don't build yet - we want the full distribution for runtime flexibility
 WORKDIR /opt/keycloak

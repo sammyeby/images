@@ -27,5 +27,8 @@ python3 -c 'import json,pathlib; print(json.dumps(json.loads(pathlib.Path("model
   --tmpfs /tmp:rw,nosuid,nodev,size=64m,mode=1777 -e HF_HUB_OFFLINE=1 \
   -e MACHINE_LEARNING_MODEL_ARENA=false -v "$volume:/cache" "$image" >/dev/null
 "$engine" exec -i "$container" python - < test/limits.py
-"$engine" exec -i "$container" python - < test/inference.py
+if ! "$engine" exec -i "$container" python - < test/inference.py; then
+  "$engine" logs "$container"
+  exit 1
+fi
 "$engine" inspect "$container" | python3 -B test/container_policy.py

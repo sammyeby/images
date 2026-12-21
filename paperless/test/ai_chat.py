@@ -13,6 +13,7 @@ os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'paperless.settings')
 os.environ.setdefault('PAPERLESS_SECRET_KEY', 'synthetic-offline-chat-regression')
 import django
 django.setup()
+from asgiref.sync import async_to_sync
 from llama_index.core import VectorStoreIndex
 from llama_index.core.embeddings import MockEmbedding
 from llama_index.core.llms import MockLLM
@@ -35,6 +36,11 @@ class CountingLLM(MockLLM):
     def stream_complete(self, prompt, formatted=False, **kwargs):
         self.generation_calls += 1
         return super().stream_complete(prompt, formatted=formatted, **kwargs)
+
+
+async def collect_answer(documents, *, unrestricted):
+    chunks = chat.stream_chat_with_documents('Return the permitted fact.', documents, unrestricted=unrestricted)
+    return ''.join([chunk async for chunk in chunks])
 
 
 class ChatRegressionTests(unittest.TestCase):
@@ -65,7 +71,7 @@ class ChatRegressionTests(unittest.TestCase):
                         patch.object(chat, 'AIClient', return_value=SimpleNamespace(llm=llm)), \
                         patch.object(chat, 'db_connection_released', side_effect=lambda: contextlib.nullcontext()), \
                         patch.object(chat.Document.deleted_objects, 'values_list', return_value=[2]):
-                    result = ''.join(chat.stream_chat_with_documents('Return the permitted fact.', documents, unrestricted=unrestricted))
+                    result = async_to_sync(collect_answer)(documents, unrestricted=unrestricted)
                 self.assertNotEqual(result, chat.CHAT_ERROR_MESSAGE)
                 self.assertIn('PERMITTED_SYNTHETIC_FACT', result)
                 self.assertIn('SECOND_PERMITTED_FACT', result)

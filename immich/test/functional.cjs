@@ -1,9 +1,10 @@
 const assert = require('node:assert/strict');
+const {execFileSync} = require('node:child_process');
 const crypto = require('node:crypto');
 const zlib = require('node:zlib');
 const {createRequire} = require('node:module');
 const req = createRequire('/usr/src/app/server/package.json');
-const sharp = req('sharp');
+const {imageDimensions} = req('@immich/native-core');
 const mailer = req('nodemailer');
 const socketReq = createRequire(req.resolve('socket.io'));
 const engineReq = createRequire(socketReq.resolve('engine.io'));
@@ -13,13 +14,12 @@ const delay = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function main() {
   const version = await (await fetch(base + '/api/server/version')).json();
-  assert.deepEqual(version, {major: 3, minor: 4, patch: 2, prerelease: null, featureLevel: 2});
+  assert.deepEqual(version, {major: 4, minor: 0, patch: 0, prerelease: null, featureLevel: 5});
   assert.equal((await fetch(base)).status, 200);
   const specification = await (await fetch(base + '/api/spec.json')).json();
   assert.equal(specification.components.schemas.ApiKeyCreateDto.type, 'object');
   assert.equal(specification.components.schemas.ApiKeyCreateDto.properties.permissions.type, 'array');
-  assert.equal(specification.components.schemas.AssetResponseDto.properties.livePhotoVideoId.type, 'string');
-  assert.equal(specification.components.schemas.AssetResponseDto.properties.livePhotoVideoId.nullable, true);
+  assert.deepEqual(specification.components.schemas.AssetResponseDto.properties.livePhotoVideoId.type, ['string', 'null']);
   function checkReferences(value) {
     if (!value || typeof value !== 'object') return;
     if (typeof value.$ref === 'string' && value.$ref.startsWith('#/components/schemas/')) {
@@ -83,9 +83,10 @@ async function main() {
   assert.match(mail.message.toString(), /Content-ID: <sample>/);
   assert.deepEqual(mail.envelope.to, ['pilot@example.test']);
 
-  const bytes = await sharp({create: {width: 64, height: 48, channels: 3, background: '#2277aa'}}).jpeg().toBuffer();
+  const bytes = execFileSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'color=c=blue:s=64x48',
+    '-frames:v', '1', '-f', 'image2pipe', '-c:v', 'mjpeg', '-']);
   const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><rect width="16" height="16" fill="red"/></svg>');
-  assert.equal((await sharp(await sharp(svg).png().toBuffer()).metadata()).width, 16);
+  assert.equal((await imageDimensions(svg)).width, 16);
   const form = new FormData();
   form.set('assetData', new Blob([bytes], {type: 'image/jpeg'}), 'pilot.jpg');
   form.set('fileCreatedAt', new Date().toISOString());
@@ -105,7 +106,7 @@ async function main() {
     await delay(1000);
   }
   assert.ok(thumbnail, 'thumbnail generation did not complete');
-  assert.ok((await sharp(thumbnail).metadata()).width > 0);
+  assert.ok((await imageDimensions(thumbnail)).width > 0);
   console.log('PASS: version/UI, compressed JSON login, WebSocket, mail, native SVG/JPEG, original hash and thumbnail');
 }
 main().catch((error) => {console.error(error.message); process.exitCode = 1;});

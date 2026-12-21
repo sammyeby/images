@@ -1,13 +1,13 @@
 # syntax=docker/dockerfile:1
 ARG BUILDPLATFORM
 # Retain the exact upstream native CPU payload; rebuild the vulnerable Go binary.
-FROM --platform=linux/amd64 docker.io/ollama/ollama@sha256:a372a1c0d1e15b68e9521189785c3ca17795c26c2356f8b1b10122cfb59ed0d7 AS native
+FROM --platform=linux/amd64 docker.io/ollama/ollama@sha256:d77166071334b4e4f1047054cbf9492e444b2d34dcd4b4dea571ef3aeeed896d AS native
 RUN set -eu; mkdir /cpu; \
     find /usr/lib/ollama -mindepth 1 -maxdepth 1 ! -type d ! -name include -exec cp -a '{}' /cpu/ ';'; \
     test -x /cpu/llama-server; test -f /cpu/libggml-base.so
 
-# GO-2026-6809 / GO-2026-6859: rebuild with the fixed standard library.
-FROM --platform=${BUILDPLATFORM} docker.io/library/golang:1.27.4-bookworm@sha256:4fa7c968ba93f1635670522dbb01a2c78150443e1385746924566079f36570ea AS build
+# Rebuild with the Go standard-library fixes in 1.27.5.
+FROM --platform=${BUILDPLATFORM} docker.io/library/golang:1.27.5-bookworm@sha256:d545147393d9f53226bb60624f0f53a6173493c9d3eb456ec800e15b9152036e AS build
 ENV GOTOOLCHAIN=local GOFLAGS=-mod=readonly
 RUN apt-get update && apt-get install -y --no-install-recommends cmake binutils \
     && if [ "$(go env GOARCH)" != amd64 ]; then apt-get install -y --no-install-recommends gcc-x86-64-linux-gnu g++-x86-64-linux-gnu; fi \
@@ -15,8 +15,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends cmake binutils 
 WORKDIR /source
 # Tag replacement fails the content hash; source commit is recorded below.
 RUN curl --fail --silent --show-error --location --proto '=https' --tlsv1.2 --max-time 120 \
-      https://codeload.github.com/ollama/ollama/tar.gz/refs/tags/v0.40.16 -o /tmp/source.tar.gz \
-    && echo '296dc8dd88a617335d9132412179f11926d266941d53a4727917fd18ac675053  /tmp/source.tar.gz' | sha256sum -c - \
+      https://codeload.github.com/ollama/ollama/tar.gz/refs/tags/v0.40.25 -o /tmp/source.tar.gz \
+    && echo '33e9393f443f0fc3c0ce10441a4fe9b5988d61647266755dad2ff5abe6553e6d  /tmp/source.tar.gz' | sha256sum -c - \
     && tar -xzf /tmp/source.tar.gz --strip-components=1 -C /source && rm /tmp/source.tar.gz
 COPY go.mod go.sum ./
 RUN go mod download && go mod verify \
@@ -24,7 +24,7 @@ RUN go mod download && go mod verify \
 RUN set -eu; export CC=gcc CXX=g++; \
     if [ "$(go env GOARCH)" != amd64 ]; then export CC=x86_64-linux-gnu-gcc CXX=x86_64-linux-gnu-g++; fi; \
     CGO_ENABLED=1 GOOS=linux GOARCH=amd64 go build -trimpath -buildmode=pie \
-      -ldflags='-w -s -X github.com/ollama/ollama/version.Version=0.40.16 -X github.com/ollama/ollama/server.mode=release' \
+      -ldflags='-w -s -X github.com/ollama/ollama/version.Version=0.40.25 -X github.com/ollama/ollama/server.mode=release' \
       -o /out/ollama .; \
     readelf -h /out/ollama | grep 'Advanced Micro Devices X86-64'
 # Build the license tool natively, then scan the cross-compiled target graph.
@@ -35,7 +35,7 @@ RUN set -eu; if [ "$(go env GOARCH)" != amd64 ]; then export CC=x86_64-linux-gnu
       -DBINARY_DIR=/tmp/license-build -DOUTPUT_DIR=/out -DTARGETS=linux/amd64 \
       -P cmake/generate_go_license.cmake
 
-FROM --platform=linux/amd64 docker.io/library/ubuntu:24.04@sha256:f610ab94648195aa356059f5b41d6085c9d4d903c072430cdd1af7bdb646106b AS runtime
+FROM --platform=linux/amd64 docker.io/library/ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09 AS runtime
 RUN apt-get update && apt-get upgrade -y \
     && apt-get install -y --no-install-recommends ca-certificates curl libstdc++6 libgomp1 libopenblas0 \
     && rm -rf /var/lib/apt/lists/* \
@@ -52,9 +52,9 @@ COPY --from=build /out/GO_LICENSE /usr/lib/ollama/GO_LICENSE
 LABEL org.opencontainers.image.source="https://github.com/sammyeby/images" \
       org.opencontainers.image.title="SamSoft Technologies Ollama CPU" \
       org.opencontainers.image.vendor="SamSoft Technologies" \
-      org.opencontainers.image.version="0.40.16-cpu-r1" \
-      io.bysamio.ollama.upstream-commit="d63b702609c4300a2ca07be2bdb0adb9834725e5" \
-      io.bysamio.ollama.native-payload="sha256:a372a1c0d1e15b68e9521189785c3ca17795c26c2356f8b1b10122cfb59ed0d7"
+      org.opencontainers.image.version="0.40.25-cpu-r1" \
+      io.bysamio.ollama.upstream-commit="8a71c43b48a2f3adc89651b62d0ee95060f08cea" \
+      io.bysamio.ollama.native-payload="sha256:d77166071334b4e4f1047054cbf9492e444b2d34dcd4b4dea571ef3aeeed896d"
 ENV HOME=/home/ollama OLLAMA_HOST=0.0.0.0:11434 OLLAMA_NO_CLOUD=1 \
     OLLAMA_MODELS=/home/ollama/.ollama/models OLLAMA_MAX_LOADED_MODELS=1 OLLAMA_NUM_PARALLEL=1 \
     OLLAMA_CONTEXT_LENGTH=4096 OLLAMA_MAX_QUEUE=4

@@ -6,7 +6,16 @@ from pathlib import Path
 import time
 import urllib.error
 import urllib.request
+import numpy as np
 from PIL import Image
+
+from immich_ml.json_output import dumps
+
+# Preserve numeric types and valid JSON when inference produces nonfinite values.
+assert json.loads(dumps({"values": np.array([1.5, np.nan, np.inf]), "count": np.int64(3)})) == {
+    "values": [1.5, None, None],
+    "count": 3,
+}
 
 base = 'http://127.0.0.1:3003'
 for attempt in range(120):

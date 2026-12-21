@@ -28,7 +28,7 @@ concurrency:
 
 env:
   LOCAL_IMAGE: ollama:ci
-  RELEASE_IMAGE: ghcr.io/sammyeby/ollama:0.40.16-cpu-r1-${{ github.run_id }}-${{ github.run_attempt }}
+  RELEASE_IMAGE: ghcr.io/sammyeby/ollama:0.40.25-cpu-r1-${{ github.run_id }}-${{ github.run_attempt }}
 
 jobs:
   verify:
@@ -68,8 +68,14 @@ jobs:
           mkdir -p go-audit
           binary_sha=$(docker run --rm --network none --entrypoint sha256sum "$LOCAL_IMAGE" /usr/bin/ollama)
           binary_sha=${binary_sha%% *}
+          binary=$(mktemp)
+          container=
+          trap 'rm -f "$binary"; if [[ -n "$container" ]]; then docker rm -v "$container" >/dev/null; fi' EXIT
+          container=$(docker create "$LOCAL_IMAGE")
+          docker cp "$container:/usr/bin/ollama" "$binary"
           docker run --rm --mount "type=bind,src=$PWD/ollama/test/audit,dst=/audit,readonly" \
-            --mount "type=bind,src=$PWD/go-audit,dst=/evidence" ollama-build:ci bash /audit/run.sh
+            --mount "type=bind,src=$PWD/go-audit,dst=/evidence" \
+            --mount "type=bind,src=$binary,dst=/out/ollama,readonly" ollama-build:ci bash /audit/run.sh
           python3 ollama/test/audit/check.py go-audit "$binary_sha"
       - name: Capture full findings, including advisories without fixes
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0

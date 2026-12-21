@@ -17,5 +17,6 @@ for name, distribution in installed.items():
         assert dependency in installed, (name, dependency)
         assert installed[dependency].version in requirement.specifier, (name, str(requirement))
 assert metadata.version('pillow') == '13.0.0'
-assert metadata.version('starlette') == '1.3.1'
+assert metadata.version('filelock') == '4.3.3'
+assert 'orjson' not in installed
 print('PASS: installed dependency graph and upstream headless OpenCV substitution')

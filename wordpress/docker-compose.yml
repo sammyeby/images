@@ -10,7 +10,7 @@ services:
     build:
       context: .
       args:
-        WORDPRESS_VERSION: "7.1.5"
+        WORDPRESS_VERSION: "7.2"
     image: wordpress:local
     ports:
       - "8080:8080"
